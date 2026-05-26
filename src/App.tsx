@@ -5,16 +5,13 @@ import {
   User, 
   Globe, 
   BookOpen, 
-  Clock, 
   Check, 
   AlertCircle, 
   HelpCircle, 
-  Info,
-  Layers,
-  Sparkle
+  Info
 } from "lucide-react";
 import { Message, Treatment, Language } from "./types";
-import { TREATMENTS, SUGGESTIONS, WELCOME_MESSAGES, SCENARIOS } from "./data";
+import { TREATMENTS, WELCOME_MESSAGES } from "./data";
 
 export default function App() {
   const [language, setLanguage] = useState<Language>("EN");
@@ -30,12 +27,7 @@ export default function App() {
   const [userInput, setUserInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [showTreatments, setShowTreatments] = useState(false);
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string>("custom");
   const [localTime, setLocalTime] = useState("");
-  const [apiStatus, setApiStatus] = useState<{ hasApiKey: boolean | null; loaded: boolean }>({
-    hasApiKey: null,
-    loaded: false
-  });
 
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -43,25 +35,6 @@ export default function App() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
-
-  // Fetch server configuration info & check API keys
-  useEffect(() => {
-    fetch("/api/config")
-      .then((res) => {
-        if (!res.ok) throw new Error("Server communication issue");
-        return res.json();
-      })
-      .then((data) => {
-        setApiStatus({
-          hasApiKey: data.hasApiKey,
-          loaded: true
-        });
-      })
-      .catch((err) => {
-        console.error("Failed to fetch server config:", err);
-        setApiStatus({ hasApiKey: false, loaded: true });
-      });
-  }, []);
 
   // Set initial formatted clock time based on prompt metadata
   useEffect(() => {
@@ -92,37 +65,6 @@ export default function App() {
       ]);
     }
   }, [language]);
-
-  // Handle preset scenario loaded
-  const handleLoadScenario = (scenId: string) => {
-    setSelectedScenarioId(scenId);
-    if (scenId === "custom") {
-      // Clear to clean start state
-      setMessages([
-        {
-          id: language === "EN" ? "init" : "init-bm",
-          text: WELCOME_MESSAGES[language],
-          sender: "bot",
-          timestamp: new Date(),
-          timeLabel: "08:27 am"
-        }
-      ]);
-      return;
-    }
-
-    const scenario = SCENARIOS.find((s) => s.id === scenId);
-    if (scenario) {
-      setLanguage(scenario.language);
-      const scenarioMessages: Message[] = scenario.messages.map((m, idx) => ({
-        id: `scen-${scenId}-${idx}`,
-        text: m.text,
-        sender: m.sender,
-        timestamp: new Date(),
-        timeLabel: m.timeLabel
-      }));
-      setMessages(scenarioMessages);
-    }
-  };
 
   // Helper to format timestamp
   const getFormattedTimeLabel = () => {
@@ -203,7 +145,6 @@ export default function App() {
       setMessages((prev) => [...prev, botMessage]);
     } finally {
       setLoading(false);
-      setSelectedScenarioId("custom"); // Set as modified
     }
   };
 
@@ -276,60 +217,8 @@ export default function App() {
       <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#e1dfd4]/40 blur-3xl pointer-events-none -z-10" />
       <div className="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-[#ebefe2]/50 blur-3xl pointer-events-none -z-10" />
 
-      {/* Elegant Header Area (Scenario selector widget to showcase 100% screenshots parity) */}
-      <div className="w-full max-w-4xl mx-auto flex flex-col items-center mb-4">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkle className="w-4 h-4 text-[#8c8a6f]" />
-          <span className="text-xs uppercase tracking-[0.25em] font-medium text-stone-500 font-mono">
-            Interactive AI Mode &amp; Demo Scenarios
-          </span>
-        </div>
-        
-        {/* Scenario Switcher Board */}
-        <div className="w-full bg-white/70 backdrop-blur-md rounded-2xl p-2.5 border border-stone-200/50 shadow-sm flex flex-wrap justify-center items-center gap-1.5 md:gap-3">
-          <button
-            onClick={() => handleLoadScenario("custom")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-              selectedScenarioId === "custom"
-                ? "bg-[#51543a] text-white shadow-sm"
-                : "bg-white/40 hover:bg-stone-100 text-[#4c4e36]"
-            }`}
-          >
-            💬 Dynamic Live AI
-          </button>
-          
-          <div className="h-4 w-px bg-stone-200 hidden sm:block" />
-
-          {SCENARIOS.map((scen) => (
-            <button
-              key={scen.id}
-              onClick={() => handleLoadScenario(scen.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
-                selectedScenarioId === scen.id
-                  ? "bg-[#51543a] text-white shadow-sm"
-                  : "bg-white/40 hover:bg-stone-100 text-stone-600"
-              }`}
-              title={scen.description}
-            >
-              <Layers className="w-3 h-3 shrink-0 opacity-75" />
-              <span>{language === "BM" ? scen.nameMs : scen.name}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Floating helper warning if local API key is simulated */}
-        <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-stone-500">
-          <div className={`w-2 h-2 rounded-full ${apiStatus.hasApiKey ? "bg-emerald-500" : "bg-amber-400"}`} />
-          <span>
-            {apiStatus.hasApiKey 
-              ? "Gemini API Active (Full dynamic responses enabled)"
-              : "Using Simulated Spa Assistant (Responsive dialogue active)"}
-          </span>
-        </div>
-      </div>
-
       {/* Main Tablet Mockup Viewport Centered */}
-      <div className="w-full max-w-[850px] aspect-[4/3] min-h-[580px] max-h-[82vh] bg-white rounded-[32px] shadow-2xl shadow-stone-300/80 border border-stone-200/60 overflow-hidden flex flex-col transition-all relative">
+      <div className="w-full max-w-[850px] aspect-[4/3] min-h-[580px] max-h-[82vh] bg-white rounded-[32px] shadow-2xl shadow-stone-300/80 border border-stone-200/60 overflow-hidden flex flex-col transition-all relative mt-4 md:mt-8">
         
         {/* TOP HEADER: Premium Spa Branding (Responsive, perfectly matches screenshots) */}
         <header className="bg-white border-b border-stone-100 px-6 py-4 flex items-center justify-between shrink-0 relative z-10 transition-colors">
@@ -463,21 +352,6 @@ export default function App() {
           <div ref={chatEndRef} />
         </div>
 
-        {/* Suggestion Chips Panel (If conversation is at standard initial level, show quick tags) */}
-        {messages.length <= 3 && (
-          <div className="px-6 py-2 bg-gradient-to-b from-transparent to-[#faf9f5]/90 flex flex-wrap gap-2 justify-center shrink-0 absolute bottom-[88px] left-0 right-0 z-15">
-            {SUGGESTIONS[language].map((chip, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSendMessage(chip)}
-                className="bg-white/90 hover:bg-[#51543a] hover:text-white border border-stone-200/60 shadow-sm px-3.5 py-1.5 rounded-full text-xs font-medium text-stone-600 transition-all cursor-pointer transform hover:-translate-y-0.5"
-              >
-                ✨ {chip}
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* BOTTOM USER INPUT PANEL (Matches screenshot perfectly) */}
         <section className="bg-white border-t border-stone-100 p-4 md:px-7 shrink-0 relative z-10">
           <form
@@ -491,7 +365,6 @@ export default function App() {
               type="text"
               value={userInput}
               onChange={(e) => setUserInput(e.target.value)}
-              placeholder={language === "BM" ? "Tanya AiNur tentang keserian kulit anda..." : "Ask AiNur about your skin radiance..."}
               className="flex-1 bg-transparent py-2.5 text-[14px] text-stone-800 outline-none placeholder-stone-400 font-normal select-text"
               disabled={loading}
             />

@@ -61,8 +61,8 @@ export const SUGGESTIONS = {
 
 // Initial welcome greetings
 export const WELCOME_MESSAGES = {
-  EN: "Welcome to AiNur. I am your skincare concierge.\n\nHow can I assist you with your booking or treatment selection today?",
-  BM: "Selamat datang ke AiNur. Saya pembantu peribadi penjagaan kulit anda.\n\nBagaimanakah saya boleh membantu anda dengan tempahan rawatan muka atau pemilihan rawatan hari ini?"
+  EN: "Welcome to AiNur. I am your skincare concierge. You can view our available treatments in the top left corner.\n\nHow can I assist you with your booking or treatment selection today?",
+  BM: "Selamat datang ke AiNur. Saya pembantu peribadi penjagaan kulit anda. Anda boleh melihat rawatan kami yang tersedia di sudut kiri atas.\n\nBagaimanakah saya boleh membantu anda dengan tempahan rawatan muka atau pemilihan rawatan hari ini?"
 };
 
 // Precise Scenario simulation datasets matching the user screenshots exactly!
